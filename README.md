@@ -3,7 +3,8 @@
   <a href="https://chatterbox.orstando.com">Public instance</a><br>
   <a href="https://discord.gg/P9G7vRRgBV">Discord server</a>
 </div>
-<br>This repository is **open** for contributions! If you'd like to, you may open a PR or an issue, contributing helps us as we develop chatterbox!
+<br>
+This repository is **open** for contributions! If you'd like to, you may open a PR or an issue, contributing helps us as we develop chatterbox!
 
 ## Running Chatterbox
 
@@ -23,4 +24,4 @@ node .
 
 ## AI Policy
 
-AI contributions are not allowed
+AI-generated contributions are not allowed.
