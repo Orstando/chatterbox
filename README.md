@@ -5,9 +5,7 @@
 </div>
 <br>This repository is **open** for contributions! If you'd like to, you may open a PR or an issue, contributing helps us as we develop chatterbox!
 
-## How to Run the Server ##
-
-### Running Chatterbox ###
+## Running Chatterbox
 
 ```bash
 git clone https://github.com/Orstando/chatterbox.git
@@ -22,3 +20,7 @@ cp config.example.js config.js
 
 node .
 ```
+
+## AI Policy
+
+AI contributions are not allowed

@@ -1,0 +1,1127 @@
+<!--
+chatterbox mobile client
+technically a rewrite from scratch
+but a lot of this is copied from the web client
+-->
+
+<script>
+    (function () {
+        var src = 'eruda.js';
+        if (!/eruda=true/.test(window.location) && JSON.parse(localStorage.getItem('options')).devtools != true) return;
+        document.write('<scr' + 'ipt src="' + src + '"></scr' + 'ipt>');
+        document.write('<scr' + 'ipt>eruda.init();eruda.scale(3);</scr' + 'ipt>');
+    })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+    rel="stylesheet">
+<link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+<style>
+    :root {
+        color-scheme: light dark;
+    }
+    .modalbg {
+        background-image: url("bg.jpg");
+        background-repeat: no-repeat;
+        background-size: cover;
+    }
+
+    .modal {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+
+        position: fixed;
+        z-index: 1;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgb(0, 0, 0);
+        background-color: rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-content {
+        background-color: #fefefe;
+        margin: 65% auto;
+        padding: 40px 20px;
+        border: 1px solid #888;
+        width: 80%;
+        border-radius: 10px;
+        text-align: center;
+    }
+
+    /* Google Fonts setup */
+    .roboto-font {
+        font-family: "Roboto", sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 300;
+        font-style: normal;
+        font-variation-settings:
+            "wdth" 100;
+    }
+
+    .material-symbols-outlined {
+        font-variation-settings:
+            'FILL' 0,
+            'wght' 400,
+            'GRAD' 0,
+            'opsz' 24
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Navbar */
+    .navbar {
+        position: sticky;
+        top: 0;
+
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background-color: #333333;
+        height: 100px;
+        
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .navbar ul {
+        list-style-type: none;
+        margin: 0;
+
+        display: flex;
+        justify-content: right;
+    }
+
+    .navbar ul li {
+        float: left;
+    }
+
+    .navbar ul li a {
+        display: block;
+        color: white;
+        text-align: center;
+        padding: 20px 16px;
+        text-decoration: none;
+        font-size: 40px;
+
+        /*
+            yes i put the entire .roboto-font here
+            just to change the weight
+        */
+        font-family: "Roboto", sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 400;
+        font-style: normal;
+        font-variation-settings:
+            "wdth" 100;
+    }
+
+    .navbar-disabled ul li a {
+        display: block;
+        text-align: center;
+        padding: 14px 16px;
+        text-decoration: none;
+        color: gray;
+    }
+
+    .navbar ul li a:hover {
+        background-color: #111111;
+        cursor: pointer;
+    }
+
+    .navbar ul li a.navbar-selected {
+        background-color: #555555;
+    }
+
+    .navbar-disabled ul li a:hover {
+        background-color: #333333;
+        cursor: not-allowed;
+    }
+
+    .navbar ul li .nav-link-disabled {
+        display: block;
+        text-align: center;
+        padding: 14px 16px;
+        text-decoration: none;
+        color: gray;
+    }
+
+    .navbar ul li .nav-link-disabled:hover {
+        background-color: #333333;
+        cursor: not-allowed;
+    }
+
+    .navbar ul li a .material-symbols-outlined {
+        vertical-align: middle;
+        margin-right: 5px;
+    }
+
+    .nav-roomStatus {
+        display: flex;
+        padding-right: 10px;
+        align-items: center;
+        
+        padding-left: 20px;
+        /*color: rgba(255, 255, 255, 0.473);*/
+        color: white;
+        font-size: 30px;
+
+        width: 165px;
+    }
+
+    .nav-roomStatus img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        margin-right: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+        border-radius: 8px;
+        padding: 10px 20px;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        transition: transform 0.3s;
+    }
+
+    .btn-primary:hover {
+        background-color: #005eff;
+        transform: scale(0.95);
+    }
+
+    .btn-small {
+        transform: scale(0.90);
+        padding: 10px 18px;
+    }
+
+    .btn-small:hover {
+        transform: scale(0.85);
+    }
+
+    .inline-header {
+        display: inline;
+    }
+
+    .textbox {
+        border: 2px solid #ccc;
+        border-radius: 15px;
+        padding: 10px;
+        outline: none;
+    }
+
+    .error-msg {
+        color: red;
+    }
+
+    .dropdown {
+        border: 2px solid #ccc;
+        border-radius: 15px;
+        padding: 10px;
+        outline: none;
+        padding: 10px;
+    }
+
+    .send-msg {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+    }
+
+    .msg-entry {
+        width: 85%;
+        font-size: 25px;
+        height: 120px;
+        margin-bottom: 10px;
+    }
+
+    .send-btn {
+        width: 14%;
+        height: 120px;
+        font-size: 25px;
+    }
+
+    #messages {
+        height: calc(100vh - 100px);
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+
+        padding-bottom: 130px;
+    }
+
+    .message {
+        padding-bottom: 10px;
+        margin-top: auto;
+    }
+
+    .msg-uname {
+        font-size: 25px;
+        display: inline;
+    }
+
+    .msg-text {
+        font-size: 22px;
+        padding-top: 3px;
+        padding-left: 32px;
+    }
+
+    .msg-pfp img {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        float: left;
+        margin-right: 5px;
+    }
+
+    .msg-platform img {
+        width: 28px;
+        height: 28px;
+        margin-left: 3px;
+    }
+
+    .msg-inline-platform {
+        display: flex;
+        align-items: center;
+    }
+
+    .msg-img img {
+        width: 320px;
+        height: 240px;
+        border-radius: 15%;
+        padding-left: 20px;
+    }
+
+    /* Sysmsg */
+    .sysinfo-left-bar-container {
+        border-left: 10px solid;
+        padding-left: 10px;
+        margin-left: 10px;
+    }
+
+    .bar-green {
+        border-left-color: #008000;
+    }
+
+    .bar-red {
+        border-left-color: #ff0000;
+    }
+
+    .bar-orange {
+        border-left-color: #ff7f00;
+    }
+
+    .msg-sysinfo-text {
+        font-weight: 300;
+        font-size: 25px;
+    }
+
+    .msg-sysinfo-title {
+        font-weight: 300;
+        font-size: 30px;
+    }
+
+    /* welcome message */
+    .welcomemsg-uname {
+        border-radius: 15px;
+        background: #36454f;
+        color: #ffffff;
+        padding: 0px 15px;
+    }
+
+    /* rooms */
+    .rooms {
+        /*display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        grid-column-gap: 10px;
+        grid-row-gap: 10px;*/
+        padding: 10px;
+    }
+
+    .room {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        border-radius: 5%;
+        padding: 5px;
+    }
+
+    .breakflex {
+        flex-basis: 100%;
+        height: 0;
+    }
+
+    .room-img {
+        display: inline-block;
+        padding-right: 10px;
+    }
+
+    .room-img img {
+        width: 32px;
+        height: 32px;
+    }
+
+    .room-name {
+        display: inline-block;
+        font-size: 30px;
+    }
+
+    .room-online-indicator {
+        padding-right: 5px;
+
+        float: right;
+        margin-left: auto;
+    }
+
+    .room-online-indicator img {
+        width: 20px; /* yeah this is a weird size but i like it */
+        height: 20px;
+    }
+
+    .room-online-count {
+        display: inline-block;
+        font-size: 30px;
+    }
+
+    .room:hover {
+        background-color: #c2c2c2;
+    }
+    .room.room-selected {
+        background-color: #b1b1b1;
+    }
+
+    /* info */
+    #page-info {
+        margin: 20px;
+    }
+    #page-infoContents {
+        margin: 20px;
+    }
+
+    .info-btn {
+        margin-bottom: 5px;
+        font-size: 25px;
+        padding: 20px;
+        border-radius: 10%;
+    }
+
+    .info-header {
+        font-size: 60px;
+    }
+    .info-content {
+        font-size: 40px;
+    }
+    .info-back { /* not very "small" anymore huh */
+        font-size: 40px;
+        padding: 20px 28px;
+    }
+
+    /*
+        Toggle switch
+        Credit: https://www.w3schools.com/howto/howto_css_switch.asp
+    */
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 90px;
+        height: 54px;
+    }
+
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius: 34px;
+    }
+
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 46px;
+        width: 46px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        border-radius: 50%;
+    }
+
+    input:checked+.slider {
+        background-color: #2196F3;
+    }
+
+    input:focus+.slider {
+        box-shadow: 0 0 1px #2196F3;
+    }
+
+    input:checked+.slider:before {
+        transform: translateX(36px);
+    }
+
+    #page-options {
+        margin-top: 10px;
+    }
+
+    .option-switch {
+        display: flex;
+        align-items: center;
+        margin-left: 10px;
+    }
+
+    .option-switch span {
+        padding-left: 10px;
+        font-size: 40px;
+    }
+
+    #options-needsRestart {
+        font-size: 25px;
+    }
+
+    /* extra modal styling */
+    .modal-header {
+        font-size: 50px;
+    }
+    .modal-subheader {
+        font-size: 40px;
+    }
+    .modal-btn {
+        font-size: 30px;
+        padding: 15px 30px;
+    }
+    .modal-textbox {
+        font-size: 30px;
+        padding: 20px;
+    }
+
+    #page-loading {
+        font-size: 30px;
+    }
+
+    .hidden { /* should always stay at the bottom here i think */
+        display: none;
+    }
+</style>
+
+<body>
+    <!-- Navbar -->
+    <div class="navbar" id="navbar">
+        <p class="nav-roomStatus roboto-font"></p>
+        <ul>
+            <li>
+                <a id="navlink-chat" onclick="navBtn('chat')">
+                    <span class="material-symbols-outlined">chat</span>
+                    <span>Chat</span>
+                </a>
+            </li>
+            <li>
+                <a id="navlink-rooms" onclick="navBtn('rooms')">
+                    <span class="material-symbols-outlined">category</span>
+                    <span>Rooms</span>
+                </a>
+            </li>
+            <li>
+                <a id="navlink-info" onclick="navBtn('info')">
+                    <span class="material-symbols-outlined">info</span>
+                    <span>Info</span>
+                </a>
+            </li>
+            <li>
+                <a id="navlink-options" onclick="navBtn('options')">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span>Options</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    
+    <!-- Entrypoint (when not logged in) -->
+    <div id="page-main" class="hidden">
+        <div class="modal">
+            <div class="modal-content">
+                <h1 class="roboto-font modal-header">Chatterbox</h1>
+                <button id="signin-menu-open-btn" class="btn btn-primary modal-btn">Sign In</button>
+                <button id="signup-menu-open-btn" class="btn btn-primary modal-btn">Sign Up</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signin modal -->
+    <div id="page-signin" class="hidden">
+        <div class="modal">
+            <div class="modal-content">
+                <br><br><h1 class="roboto-font inline-header modal-header">Chatterbox</h1><br><br>
+                <span class="roboto-font modal-subheader">Welcome back!</span><br><br>
+                <input class="textbox modal-textbox" maxlength="30" placeholder="Username" id="signin-username"><br>
+                <input type="password" class="textbox modal-textbox" placeholder="Password" id="signin-password"><br><br>
+                <button id="signin-submit" class="btn btn-primary modal-btn">Submit</button>
+                <button class="btn btn-primary modal-btn" onclick="goBack();">Back</button>
+                <p id="signin-err" class="roboto-font error-msg hidden">Error: [error msg]</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup modal -->
+    <div id="page-signup" class="hidden">
+        <div class="modal">
+            <div class="modal-content">
+                <br><br><h1 class="roboto-font inline-header modal-header">Chatterbox</h1><br><br>
+                <span class="roboto-font modal-subheader">Hello there!</span><br><br>
+                <input class="textbox modal-textbox" maxlength="30" placeholder="Username" id="signup-username"><br>
+                <input type="password" class="textbox modal-textbox" placeholder="Password" id="signup-password"><br><br>
+                <button id="signup-submit" class="btn btn-primary modal-btn">Submit</button>
+                <button class="btn btn-primary modal-btn" onclick="goBack();">Back</button>
+                <p id="signup-err" class="roboto-font error-msg hidden">Error: [error msg]</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main chat page -->
+    <div id="page-chat" class="hidden">
+        <div id="messages">
+        </div>
+        <div class="send-msg">
+            <input class="textbox msg-entry" id="msg-textbox" placeholder="Message">
+            <button class="btn btn-primary send-btn" onclick="sendMessage();">Send</button>
+        </div>
+    </div>
+    
+    <!-- Rooms -->
+    <div id="page-rooms" class="hidden">
+        <div class="rooms">
+        </div>
+    </div>
+    
+    <!-- Info (rules/faq/changelog/etc) -->
+    <div id="page-info" class="hidden">
+        <button class="btn btn-primary info-btn" onclick="showInfo('Rules');">Rules</button><br>
+        <button class="btn btn-primary info-btn" onclick="showInfo('FAQ');">FAQ</button><br>
+        <button class="btn btn-primary info-btn" onclick="showInfo('Changelog')">Changelog</button><br>
+    </div>
+    <div id="page-infoContents" class="hidden">
+
+    </div>
+    
+    <!-- Options/settings -->
+    <div id="page-options" class="hidden">
+        <div id="option-darkmode" class="option-switch">
+            <label class="switch">
+                <input type="checkbox" onclick="setOption('darkmode', this.checked);">
+                <span class="slider round"></span>
+            </label>
+            <span class="roboto-font">Dark Mode</span>
+        </div><br>
+        <div id="option-devtools" class="option-switch">
+            <label class="switch">
+                <input type="checkbox" onclick="setOption('devtools', this.checked);">
+                <span class="slider round"></span>
+            </label>
+            <span class="roboto-font">Devtools</span>
+        </div>
+        <div id="options-needsRestart" class="hidden roboto-font">
+            <br>Success! Please reload to apply changes.
+        </div>
+    </div>
+
+    <div id="page-loading" class="hidden roboto-font">
+        Loading...
+    </div>
+
+    <script src="connection.js"></script>
+    <script>
+        // note to self: PLEASE PULL THIS FROM SERVER CONFIG WHEN HOSTED FROM SERVER
+        // on the pi i have to pull from gh, and i usually redo my config here when the web client's code changes
+        // pretty sure this would require either ejs or hosting a separate, dynamic config file
+        
+        const EXPIRY_DATE_MS = 3600000; // expiry date for login token (1 hour)
+        // server info
+        //const url = "127.0.0.1:3035";
+        const url = "orstando-lpc:3035"
+        const is_secure = false;
+
+        const client = new Client("ChB-MobileClient", url, is_secure);
+        client.onMessage = async function(data) {
+            console.log("recieved", data)
+            if (data.room == currentRoom[0]) {
+                data.author.pfp = "img/pfp.png"
+                appendMsg(data.author.pfp, data.author.name, data.content, (await getPlatformImage(data.platform)), data.image);
+            };
+        }
+        client.onError = function(error) {
+            appendSysMsg("Error", error.message, "red");
+        }
+        client.onClose = function() {
+            appendSysMsg("Info", "Connection has closed", "orange");
+        }
+
+        var currentPage = "main";
+        var lastPages = [];
+        const pagesInModal = []
+        function gotoPage(page) {
+            lastPages.push(currentPage);
+            document.getElementById("page-" + currentPage).classList.add("hidden");
+            document.getElementById("page-" + page).classList.remove("hidden");
+            currentPage = page;
+        }
+        function goBack() { // maps to android back button
+            const page = lastPages.pop();
+            document.getElementById("page-" + currentPage).classList.add("hidden");
+            document.getElementById("page-" + page).classList.remove("hidden");
+            currentPage = page;
+        }
+
+        function showErr(page, err) {
+            const errEl = document.getElementById(page+"-err");
+            errEl.innerText = err;
+            errEl.classList.remove("hidden");
+            console.error("["+page+"]", err);
+        }
+        function clearErr(page) {
+            const errEl = document.getElementById(page+"-err");
+            errEl.classList.add("hidden");
+        }
+        async function signin() {
+            const username = document.getElementById("signin-username").value;
+            const password = document.getElementById("signin-password").value;
+            clearErr("signin")
+            console.log("Logging in: ", username);
+            if (!username || !password) {
+                showErr("signin", "Error: Username or password are missing");
+                return;
+            }
+            const data = await client.login(username, password);
+            console.log(data)
+            switch(data.error) {
+                case "Banned":
+                    showErr("signin", "Error: You are banned.\nReason: "+data.reason);
+                    return;
+                case "Invalid Token":
+                    showErr("signin", "Error: Token invalid, please reload the page.");
+                    return;
+                case "Token verification error":
+                    showErr("signin", "An unknown error occurred.");
+                    return;
+                case "Incorrect username or password":
+                    showErr("signin", "Error: Incorrect username or password.");
+                    return;
+            }
+            handleToken(data.token);
+            setNavShown(true) // show nav
+            await getRooms();
+            enterRoom("general", "img/rooms/general.png");
+            document.body.classList.remove("modalbg")
+            gotoPage("chat");
+        }
+        async function signup() {
+            const username = document.getElementById("signup-username").value;
+            const password = document.getElementById("signup-password").value;
+            console.log("Creating account:", username);
+            clearErr("signup")
+            if (!username || !password) {
+                showErr("signup", "Error: Username or password are missing");
+                return;
+            }
+            const data = await client.signup(username, password)
+            switch(data.error) {
+                case "Banned":
+                    showErr("signup", "Error: You are banned.");
+                    return;
+                case "Missing fields": // shouldn't happen, already checked earlier
+                    showErr("signup", "Error: Username or password are missing");
+                    return;
+                case "Username unavailable":
+                    showErr("signup", "Error: Username already in use.");
+                    return;
+                case "Username too long":
+                    showErr("signup", "Error: Username too long. Limit is "+data.limit+" characters.")
+            }
+            handleToken(data.token);
+            setNavShown(true); // show nav
+            await getRooms();
+            enterRoom("general", "img/rooms/general.png");
+            document.body.classList.remove("modalbg")
+            gotoPage("chat");
+        }
+
+        document.getElementById("signin-menu-open-btn").addEventListener("click", function () {
+            gotoPage("signin");
+        });
+        document.getElementById("signup-menu-open-btn").addEventListener("click", function () {
+            gotoPage("signup");
+        });
+
+        document.getElementById("signin-submit").addEventListener("click", function () {
+            signin();
+        });
+        document.getElementById("signup-submit").addEventListener("click", function () {
+            signup();
+        });
+
+        function appendMsg(pfp, username, text, platform, img) {
+            const messageDiv = document.createElement('div'); // message div
+            messageDiv.classList.add("message");
+            const pfpDiv = document.createElement('div'); // pfp div
+            pfpDiv.classList.add("msg-pfp");
+            const pfpImg = document.createElement('img'); // pfp img
+            pfpImg.src = pfp;
+            pfpDiv.appendChild(pfpImg);
+            messageDiv.appendChild(pfpDiv);
+            const inlinePlatformDiv = document.createElement('div'); // inline platform div
+            inlinePlatformDiv.classList.add("msg-inline-platform");
+            const unameDiv = document.createElement('div'); // username
+            unameDiv.classList.add("msg-uname");
+            unameDiv.innerText = username;
+            inlinePlatformDiv.appendChild(unameDiv);
+            const platformDiv = document.createElement('div'); // platform div
+            platformDiv.classList.add("msg-platform");
+            const platformImg = document.createElement('img'); // platform img
+            platformImg.src = platform;
+            platformDiv.appendChild(platformImg);
+            inlinePlatformDiv.appendChild(platformDiv);
+            messageDiv.appendChild(inlinePlatformDiv);
+            const textDiv = document.createElement('div'); // text div
+            textDiv.classList.add("msg-text");
+            if (text) { // check if empty
+                textDiv.innerText = text;
+            } else {
+                textDiv.innerHTML = "<i style='font-size:14px;'>[empty msg]</i>";
+            }
+            messageDiv.appendChild(textDiv);
+            if (img) {
+                const imgDiv = document.createElement('div'); // img div
+                imgDiv.classList.add("msg-img");
+                const imgEl = document.createElement('img'); // img el
+                imgEl.src = img;
+                imgDiv.appendChild(imgEl);
+                messageDiv.appendChild(imgDiv);
+            }
+            appendAndScroll(messageDiv);
+        }
+        function getSysMsgElement(barColor) {
+            const messageDiv = document.createElement('div'); // message div
+            messageDiv.classList.add("message", "system-info");
+            const titleDiv = document.createElement('div'); // title div
+            titleDiv.classList.add("msg-sysinfo-title");
+            const textDiv = document.createElement('div'); // text div
+            textDiv.classList.add("msg-sysinfo-text", "roboto-font");
+            if (barColor) { // append title+text to barDiv instead
+                const barDiv = document.createElement('div');
+                barDiv.classList.add("sysinfo-left-bar-container", "bar-"+barColor);
+                barDiv.appendChild(titleDiv);
+                barDiv.appendChild(textDiv);
+                messageDiv.appendChild(barDiv);
+            } else {
+                messageDiv.appendChild(titleDiv);
+                messageDiv.appendChild(textDiv);
+            }
+            return messageDiv;
+        }
+        function appendSysMsg(title, text, barColor) { // barColor can also be null, meaning no bar
+            messageDiv = getSysMsgElement(barColor);
+            titleDiv = messageDiv.querySelector(".msg-sysinfo-title");
+            titleDiv.innerText = title;
+            textDiv = messageDiv.querySelector(".msg-sysinfo-text");
+            textDiv.innerText = text;
+
+            appendAndScroll(messageDiv);
+        }
+        function appendWelcomeMsg(username) { // pretty much the same as appendSysMsg() but with a <span> for username
+            messageDiv = getSysMsgElement("green");
+            titleDiv = messageDiv.querySelector(".msg-sysinfo-title");
+
+            const unameSpan = document.createElement('span');
+            unameSpan.classList.add("welcomemsg-uname");
+            unameSpan.innerText = username;
+
+            titleDiv.append(unameSpan, "  has joined the chat.");
+            textDiv = messageDiv.querySelector(".msg-sysinfo-text");
+            textDiv.classList.add("roboto-font");
+            textDiv.innerText = "Everyone say hi!";
+
+            appendAndScroll(messageDiv);
+        }
+        // BUG: doesnt scroll all the say down
+        function scrollToBottom() {
+            const msgContainer = document.getElementById("messages");
+            msgContainer.scrollTop = msgContainer.scrollHeight // later, make it first check if scrolled to bottom
+        }
+        function appendAndScroll(element) {
+            const msgContainer = document.getElementById("messages");
+            msgContainer.appendChild(element);
+            // remove oldest hackyFixDiv
+            // to test this: for(i=0;i<=100;i++){appendMsg("img/pfp.png","user","message","img/plt/Unknown.png")}
+            if (msgContainer.firstChild.innerHTML && msgContainer.firstChild.innerHTML.startsWith("<br>")) {
+                msgContainer.firstChild.firstChild.remove();
+            }
+            scrollToBottom();
+        }
+
+        function setNavShown(shown) {
+            const navbar = document.getElementsByClassName("navbar")[0]
+            if (shown) {
+                navbar.classList.remove("hidden")
+            } else {
+                navbar.classList.add("hidden")
+            }
+        }
+
+        function isNavEnabled() {
+            // ill do it later okay
+            return "yes of course definitely, not lying in any way whatsoever"
+        }
+
+        var currentlySelectedNav = ""
+        function navBtn(btn) {
+            if (isNavEnabled(btn) && isNavEnabled("all")) {
+                gotoPage(btn);
+                document.getElementById("navlink-"+btn).classList.add("navbar-selected")
+                const elToDeselect = document.getElementById("navlink-"+currentlySelectedNav)
+                if (elToDeselect) {
+                    elToDeselect.classList.remove("navbar-selected");
+                }
+                currentlySelectedNav = btn
+                if (btn == "chat") {
+                    scrollToBottom();
+                }
+            }
+        }
+
+        function setRoomStatus(name, img) {
+            const imgEl = document.createElement("img")
+            imgEl.src = img
+            document.getElementsByClassName("nav-roomStatus")[0].replaceChildren()
+            document.getElementsByClassName("nav-roomStatus")[0].append(imgEl, "#"+name)
+        }
+        
+        function appendRoom(icon, name, onlineCount) {
+            const roomDiv = document.createElement('div'); // room div
+            roomDiv.classList.add("room");
+            const imgDiv = document.createElement('div'); // room img div
+            imgDiv.classList.add("room-img");
+            const imgEl = document.createElement('img'); // room img
+            imgEl.src = icon;
+            imgDiv.appendChild(imgEl);
+            roomDiv.appendChild(imgDiv);
+            const nameDiv = document.createElement('div'); // room name div
+            nameDiv.classList.add("room-name");
+            nameDiv.innerText = "#"+name;
+            roomDiv.appendChild(nameDiv);
+            //const breakFlexDiv = document.createElement('div'); // breakflex div
+            //breakFlexDiv.classList.add("breakflex");
+            //roomDiv.appendChild(breakFlexDiv);
+            const onlineIndicatorDiv = document.createElement('div'); // online indicator div
+            onlineIndicatorDiv.classList.add("room-online-indicator");
+            const onlineIndicatorImg = document.createElement('img'); // online indicator img
+            if (onlineCount) {
+                onlineIndicatorImg.src = "img/online/green.png";
+            } else {
+                onlineIndicatorImg.src = "img/online/red.png";
+            }
+            onlineIndicatorDiv.appendChild(onlineIndicatorImg);
+            roomDiv.appendChild(onlineIndicatorDiv);
+            const onlineCountDiv = document.createElement('div'); // online count div
+            onlineCountDiv.classList.add("room-online-count");
+            onlineCountDiv.innerText = onlineCount.toString();
+            roomDiv.appendChild(onlineCountDiv);
+            roomDiv.addEventListener("click", function(event) { // do stuff on room click
+                enterRoom(name, icon);
+            });
+            document.getElementsByClassName("rooms")[0].appendChild(roomDiv);
+            return roomDiv;
+        }
+
+        var currentRoom = null;
+        var roomDivs = {}
+        function enterRoom(name, icon) {
+            console.log(roomDivs)
+            const roomDiv = roomDivs[name]
+            setRoomStatus(name, icon);
+            currentRoom = [name, icon];
+            roomDiv.classList.add("room-selected");
+            if (currentRoom) {
+                roomDivs[currentRoom[0]].classList.remove("room-selected");
+            }
+            appendHackyFixDivs();
+            getHistory();
+        }
+
+        function showInfo(type) {
+            newDiv = document.createElement("div");
+            newDiv.innerHTML = "Loading..."
+            client.info(token, type.toLowerCase())
+                .then((data) => {
+                    newDiv.innerHTML =
+                    "<h1 class='roboto-font inline-header info-header'>" + type + "</h1><br><p class='info-content'>"
+                    + data.replaceAll("\n", "<br>")
+                    + `</p><br><button class="btn btn-primary info-back" onclick="infoBack()">Back</button>`;
+            })
+            const infoContents = document.getElementById("page-infoContents");
+            infoContents.replaceChildren(newDiv);
+            gotoPage("infoContents") // using gotoPage here so that back button works
+        }
+        function infoBack() {
+            gotoPage("info")
+        }
+
+        token = null
+        function handleToken(tokenArg) {
+            console.log(tokenArg)
+            if (tokenArg) {
+                token = tokenArg;
+                toStore = JSON.stringify([token, (Date.now() + EXPIRY_DATE_MS)]); // has expiry date
+                localStorage.setItem("authToken", toStore);
+            } else {
+                returned = JSON.parse(localStorage.getItem("authToken"));
+                if (returned) { // check if exists
+                    returnedToken = returned[0];
+                    returnedExpiryDate = returned[1];
+                    if (returnedExpiryDate > Date.now()) { // check if expired
+                        token = returnedToken;
+                        return token;
+                    } else {
+                        return null;
+                    }
+                } else {
+                    return null;
+                }
+            }
+        }
+        async function getRooms() {
+            data = await client.rooms(token)
+            await Promise.all(data.map(async (item) => {
+                online = await client.online(token, item[0]);
+                const roomDiv = appendRoom("img/rooms/"+item+".png", item, online);
+                console.log(roomDiv)
+                roomDivs[item] = roomDiv;
+                console.log(roomDivs)
+            }));
+            return data;
+        }
+        async function getHistory() {
+            messages = await client.history(token, currentRoom[0]);
+            for (const message of messages) {
+                appendMsg(message.author.pfp, message.author.name, message.content, (await getPlatformImage(message.platform)), message.image);
+            }
+        }
+
+        async function sendMessage() {
+            message = document.getElementById("msg-textbox").value;
+            console.log("Sending message:", message);
+            data = await client.send(token, message, currentRoom[0], "Mobile")
+            document.getElementById("msg-textbox").value = ""; // clear textbox
+        }
+        
+        // https://stackoverflow.com/a/18837818
+        async function doesImgExist(imageSrc) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => resolve(true);
+                img.onerror = () => resolve(false);
+                img.src = imageSrc;
+            });
+        }
+        async function getPlatformImage(platform) {
+            return (await doesImgExist("img/plt/"+platform+".png") ? "img/plt/"+platform+".png" : "img/plt/Unknown.png")
+        }
+        
+        function appendHackyFixDivs() {
+            // hacky fix to keep messages at bottom on start
+            // yes theres the same problem on the mobile client
+            // no i dont feel like fixing it right now
+            document.getElementById("messages").replaceChildren();
+            const hackyFixDivs = new Array(100).fill(document.createElement("div")); // ah yes, "hackyFixDivs"
+            hackyFixDivs.forEach(hackyFixDiv => {
+                hackyFixDiv.classList.add("message");
+                hackyFixBr = document.createElement("br");
+                hackyFixDiv.appendChild(hackyFixBr);
+                document.getElementById("messages").appendChild(hackyFixDiv);
+            });
+        }
+
+        function getOptions() {
+            return JSON.parse(localStorage.getItem("options")) || {}
+        }
+        optionsNeedRestart = ["devtools"]
+        function setOption(name, state) {
+            var options = getOptions();
+            options[name] = state;
+            localStorage.setItem("options", JSON.stringify(options));
+            if (optionsNeedRestart.includes(name)) {
+                document.getElementById("options-needsRestart").classList.remove("hidden");
+            } else {
+                document.getElementById("options-needsRestart").classList.add("hidden");
+            }
+        }
+        function firstGetOptionsState() {
+            const options = getOptions();
+            for (const [name, state] of Object.entries(options)) {
+                const optionDiv = document.getElementById("option-"+name);
+                if (typeof(state) == "boolean") {
+                    optionDiv.querySelector("label input").checked = state;
+                }
+            }
+        }
+
+        async function main() {
+            gotoPage("loading");
+            lastPages.pop();
+            console.log(handleToken())
+            if (!handleToken()) { // check if signed in
+                document.body.classList.add("modalbg")
+                gotoPage("main");
+                setNavShown(false);
+            }  else {
+                const rooms = await getRooms();
+                console.log(rooms)
+                const firstRoom = rooms[0];
+                console.log(firstRoom)
+                enterRoom(firstRoom, "img/rooms/"+firstRoom+".png");
+                navBtn("chat");
+                firstGetOptionsState();
+            }
+        }
+        main()
+        //setRoomStatus("general", "img/rooms/general.png");
+        //document.body.classList.add("modalbg")
+        //setNavShown(false)
+        //gotoPage("main");
+        //navBtn("chat");
+        //lastPages.pop();
+        //for (var i = 1; i < 15; i++) {
+        //    appendMsg("img/pfp.png", "testuser", "test msg", "img/plt/Web.png", "img/share-logo.png")
+        //}
+        //appendSysMsg("title", "text", "red");
+        //appendWelcomeMsg("orstando");
+
+        //appendRoom("img/rooms/general.png", "general", 1);
+        //appendRoom("img/rooms/testing channel.png", "testing channel", 999999999)
+    </script>
+</body>
