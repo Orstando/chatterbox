@@ -8,6 +8,7 @@ const path = require('path');
 const fs = require('fs');
 const { globbySync } = require('globby');
 const mobile = require('is-mobile');
+var seedrandom = require('seedrandom');
 
 const censor = require('./censor');
 const admin = require("./admin");
@@ -132,6 +133,15 @@ function getServerUrl() {
   return config.server_http_url;
 }
 
+choices = ["envelope", "garland", "lucky", "plane", "ribbon", "tag"]
+function getPfp(uid) {
+  console.log(Math.floor(seedrandom(uid)() * choices.length))
+  console.log(Math.floor(seedrandom(uid)() * choices.length))
+  choice = choices[Math.floor(seedrandom(uid)() * choices.length)];
+  url = getServerUrl()+`/web/img/pfps/${choice}.png`;
+  return url;
+}
+
 // web and mobile clients
 app.use('/web', express.static('web'));
 app.use('/mobile', express.static('mobile'));
@@ -186,7 +196,7 @@ app.post('/api/chat', verifyToken, async (req, res) => {
     "author": {
       "id": req.uid,
       "name": name,
-      "pfp": getServerUrl()+"/web/img/pfp.png" // placeholder
+      "pfp": getPfp(req.uid)
     },
     "content": censored,
     "room": data.room,
