@@ -4,6 +4,8 @@ config = {
     "host": "127.0.0.1", // host in urls sent to client (pfps, etc)
     "is_secure": false, // http or https
     "port": 3035,
+    "server_http_url": "http://127.0.0.1:3035", // server url as client sees it for HTTP. no trailing slash
+    "server_ws_url": "ws://127.0.0.1:3035", // server url as client sees it for WebSocket. no trailing slash
     "rooms": [
         "general",
         "announcements",

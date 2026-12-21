@@ -472,9 +472,20 @@
     <script src="connection.js"></script>
     <script>
       const EXPIRY_DATE_MS = 3600000; // expiry date for login token (1 hour)
+                                      // FIXME: why are we checking this on the client?
+
       // server info
-      const url = "127.0.0.1:3035";
-      const is_secure = false;
+      // we could assume that its document.location but thats not always the case
+      // (although we are assuming images are on the same location...)
+
+      // its xhr cause it can be blocking
+      // i could make this an es module
+      // and i probably will at some point since WHATWG says that "Synchronous XMLHttpRequest outside of workers is in the process of being removed from the web platform"
+      const xhr = new XMLHttpRequest();
+      xhr.open("GET", document.location.origin+"/api/config", false);
+      xhr.send();
+      console.log(xhr.responseText)
+      serverConfig = JSON.parse(xhr.responseText)
 
       function isNavEnabled(button) {
         console.log("Checking navbar enabled state for: ", button);
@@ -712,7 +723,8 @@
       async function getPlatformImage(platform) {
         return (await doesImgExist("img/plt/"+platform+".png") ? "img/plt/"+platform+".png" : "img/plt/Unknown.png")
       }
-      var client = new Client("ChB-WebClient", url, is_secure);
+
+      var client = new Client("ChB-WebClient", serverConfig.http, serverConfig.ws);
 
       client.onMessage = async function(data) {
         console.log("recieved", data)

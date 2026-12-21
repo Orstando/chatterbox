@@ -5,6 +5,9 @@ but a lot of this is copied from the web client
 -->
 
 <script>
+    // eruda, "DevTools but for mobile"
+    // ive used it extensively before
+    // only load it in when needed though
     (function () {
         var src = 'eruda.js';
         if (!/eruda=true/.test(window.location) && JSON.parse(localStorage.getItem('options')).devtools != true) return;
@@ -657,17 +660,17 @@ but a lot of this is copied from the web client
 
     <script src="connection.js"></script>
     <script>
-        // note to self: PLEASE PULL THIS FROM SERVER CONFIG WHEN HOSTED FROM SERVER
-        // on the pi i have to pull from gh, and i usually redo my config here when the web client's code changes
-        // pretty sure this would require either ejs or hosting a separate, dynamic config file
-        
         const EXPIRY_DATE_MS = 3600000; // expiry date for login token (1 hour)
-        // server info
-        //const url = "127.0.0.1:3035";
-        const url = "orstando-lpc:3035"
-        const is_secure = false;
 
-        const client = new Client("ChB-MobileClient", url, is_secure);
+        // server info
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", document.location.origin+"/api/config", false);
+        xhr.send();
+        console.log(xhr.responseText)
+        serverConfig = JSON.parse(xhr.responseText)
+
+        const client = new Client("ChB-MobileClient", serverConfig.http, serverConfig.ws);
+
         client.onMessage = async function(data) {
             console.log("recieved", data)
             if (data.room == currentRoom[0]) {

@@ -129,7 +129,7 @@ async function checkBan(req, res, next) {
 app.use(checkBan);
 
 function getServerUrl() {
-  return `http${config.is_secure ? "s" : ""}://${config.host}:${config.port}/`
+  return config.server_http_url;
 }
 
 // web and mobile clients
@@ -186,7 +186,7 @@ app.post('/api/chat', verifyToken, async (req, res) => {
     "author": {
       "id": req.uid,
       "name": name,
-      "pfp": getServerUrl()+"web/img/pfp.png" // placeholder
+      "pfp": getServerUrl()+"/web/img/pfp.png" // placeholder
     },
     "content": censored,
     "room": data.room,
@@ -262,6 +262,14 @@ app.post('/api/login', async (req, res) => {
   const token = jwt.sign({ id: user.id }, config.token_secret, { expiresIn: '1h' });
   console.log("Client logged in!");
   return res.status(200).send({"token": token});
+});
+
+// return server connection info
+app.get('/api/config', async (req, res) => {
+  return res.status(200).send({
+    "http": config.server_http_url,
+    "ws": config.server_ws_url
+  });
 });
 
 app.use(express.urlencoded({ extended: true }));
