@@ -869,7 +869,7 @@
         data = await client.rooms(token);
         data.forEach(async (item) => {
           online = await client.online(token, item[0]);
-          appendRoom("img/rooms/"+item[0]+".png", item, online)
+          appendRoom("img/rooms/"+item+".png", item, online)
         })
         return data;
       }
