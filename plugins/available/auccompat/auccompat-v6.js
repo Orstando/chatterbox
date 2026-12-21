@@ -13,8 +13,10 @@ async function setup() {
 }
 setup()
 async function onmessage(data) {
-    console.log("Recieved:", data);
-    await client.send(token, "from "+data.data.author.name+": "+data.data.content, "general", "Web", null)
+    if (data.type == "chatMessage") {
+        console.log("auccompat v6 Recieved:", data);
+        await client.send(token, "from "+data.data.author.name+": "+data.data.content, "general", "Web", null)
+    }
 }
 
 function onAucMsg(data) {

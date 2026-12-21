@@ -15,7 +15,34 @@ const admin = require("./admin");
 const { UserDatabase, MessageDatabase } = require("./db");
 const config = require('./config');
 
+// what was this for again?
 const { send } = require('process');
+
+// console wrapper
+_console = console
+class Logger {
+  constructor(loggerName) {
+    this.loggerName = loggerName
+  }
+  log() {
+    _console.log.apply(this, [`[${this.loggerName}]`, ...arguments])
+    // yes i realize its data.data.data
+    sendPluginData({"type": "consoleLog", "data": {"type": "log", "data": [`[${this.loggerName}]`, ...arguments].join(" ")}});
+  }
+  error() {
+    _console.error.apply(this, [`[${this.loggerName}]`, ...arguments])
+    sendPluginData({"type": "consoleLog", "data": {"type": "error", "data": [`[${this.loggerName}]`, ...arguments].join(" ")}});
+  }
+  warn() {
+    _console.warn.apply(this, [`[${this.loggerName}]`, ...arguments])
+    sendPluginData({"type": "consoleLog", "data": {"type": "warn", "data": [`[${this.loggerName}]`, ...arguments].join(" ")}});
+  }
+  debug() {
+    _console.debug.apply(this, [`[${this.loggerName}]`, ...arguments])
+    sendPluginData({"type": "consoleLog", "data": {"type": "debug", "data": [`[${this.loggerName}]`, ...arguments].join(" ")}});
+  }
+}
+console = new Logger("server") // yes lets just overwrite console
 
 // Plugin handling
 // I really need to make this more than the equivalent of a bot
@@ -27,6 +54,7 @@ class PluginUtility {
   constructor(pluginName, config) {
     this.pconf = config.plugin_config[pluginName];
     this.gconf = config;
+    this.console = new Logger(pluginName);
   }
   sendChatMessage(data) {
     if (chatHistory[data.room]) {
@@ -217,7 +245,7 @@ app.post('/api/chat', verifyToken, async (req, res) => {
   ws_server.clients.forEach(client => {
     client.send(JSON.stringify(result));
   });
-  sendPluginData({"type": "chatmessage", "data": result})
+  sendPluginData({"type": "chatMessage", "data": result})
   return res.status(200).send({"result": "Success"});
 });
 

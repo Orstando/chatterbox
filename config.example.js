@@ -21,9 +21,17 @@ config = {
     "plugin_config": {
         "discordrelay": {
             "token": "",
-            "userid": "1234567890",
             "room": "general",
-            "channelid": "1234567890"
+            "message_channel_id": "1234567890",
+            "log_channel_id": "1234567890",
+            // future "discord server" link in about page on clients
+            // once plugins can inject html/js
+            "guild_invite": "https://discord.gg/ABCDEF",
+            "enabled_features": {
+                "message_forwarding": true,
+                "log_forwarding": true,
+                "guild_invite": false
+            }
         }
     }
 }

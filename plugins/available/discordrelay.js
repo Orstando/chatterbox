@@ -8,19 +8,22 @@ function init(util) {
     const client = new Client({
         intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent]
     });
+
     var channel = null
+    var logChannel = null
     var webhook = null
     
     client.on(Events.ClientReady, async readyClient => {
-        channel = await client.channels.fetch(util.pconf.channelid)
+        channel = await client.channels.fetch(util.pconf.message_channel_id)
+        logChannel = await client.channels.fetch(util.pconf.log_channel_id)
         channel.send("Chatterbox Discord relay active!")
-        log(`Discord Bot Logged in as ${readyClient.user.tag}!`)
+        util.console.log(`Discord Bot Logged in as ${readyClient.user.tag}!`)
         const webhooks = await channel.fetchWebhooks();
-		webhook = webhooks.find((wh) => wh.token && wh.name == "Chatterbox");
+        webhook = webhooks.find((wh) => wh.token && wh.name == "Chatterbox");
         if (!webhook) {
             webhook = await channel.createWebhook({
-		        name: 'Chatterbox'
-	        })
+                name: 'Chatterbox'
+            })
         }
     })
 
@@ -33,10 +36,15 @@ function init(util) {
             files: files
         })
     }
+    function sendConsoleLog(data) {
+        if (logChannel) {
+            logChannel.send(`[${data.type.toUpperCase()}] ${data.data}`)
+        }
+    }
 
     client.on(Events.MessageCreate, message => {
-        if(message.author.id == util.pconf.userid || message.author.id == webhook.id) return
-        if(message.channel.id !== util.pconf.channelid) return
+        if(message.author.id == client.user.id || message.author.id == webhook.id) return
+        if(message.channel.id !== channel.id) return
         var image = null;
         if (message.attachments.first() && message.attachments.first().contentType.startsWith("image/")) {
             image = message.attachments.first().url;
@@ -54,24 +62,22 @@ function init(util) {
         })
     })
 
-    function onmessage(msg) {
-        if (msg.type == "chatmessage") {
+    function onMessage(msg) {
+        if (msg.type == "chatMessage" && util.pconf.enabled_features.message_forwarding) {
             if(msg.data.platform == "Discord") return msg
             if(msg.data.room == util.pconf.room) {
                 senddiscordmsg(msg.data)
             }
+        } else if (msg.type == "consoleLog" && util.pconf.enabled_features.log_forwarding) {
+            sendConsoleLog(msg.data)
         }
         return msg
     }
 
-    function log(...args) {
-        console.log("[discordrelay]", ...args)
-    }
-
-    log('Loaded')
+    util.console.log('Loaded')
     client.login(util.pconf.token)
     
-    return onmessage
+    return onMessage
 }
 
 module.exports = init
